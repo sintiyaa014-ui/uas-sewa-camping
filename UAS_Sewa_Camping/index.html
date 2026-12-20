@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sewa Alat Camping</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- MASUK -->
+<main id="layar-masuk" class="kartu kecil" hidden>
+  <h1>Sewa Alat Camping</h1>
+  <p class="muted">Khusus petugas toko.</p>
+  <form id="form-masuk">
+    <label>Nama pengguna <input name="username" autocomplete="username" required></label>
+    <label>Kata sandi <input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="besar">Masuk</button>
+    <p class="galat" id="galat-masuk" role="alert"></p>
+  </form>
+</main>
+
+<!-- APLIKASI -->
+<div id="layar-app" hidden>
+  <header>
+    <strong>Sewa Alat Camping</strong>
+    <span><span id="nama-petugas"></span> · <button class="tautan" id="btn-keluar">Keluar</button></span>
+  </header>
+  <nav id="tab">
+    <button data-tab="harian" class="aktif">Belum kembali</button>
+    <button data-tab="baru">Sewa baru</button>
+    <button data-tab="alat">Alat</button>
+    <button data-tab="riwayat">Riwayat</button>
+  </nav>
+  <div id="pesan" role="status"></div>
+
+  <section id="tab-harian">
+    <h2>Belum kembali <small id="ket-harian"></small></h2>
+    <div id="daftar-harian"></div>
+  </section>
+
+  <section id="tab-baru" hidden>
+    <h2>Sewa baru</h2>
+    <form id="form-sewa" class="kartu">
+      <div class="baris">
+        <label>Nama penyewa <input name="nama_penyewa" required maxlength="80"></label>
+        <label>No. HP <input name="no_hp" inputmode="tel" required placeholder="0812..."></label>
+      </div>
+      <div class="baris">
+        <label>Tanggal ambil <input name="tanggal_ambil" type="date" required></label>
+        <label>Tanggal kembali <input name="tanggal_kembali" type="date" required></label>
+      </div>
+
+      <fieldset>
+        <legend>Bantuan AI (boleh dilewati)</legend>
+        <label>Cerita calon penyewa
+          <textarea name="cerita" rows="3" placeholder="Mis. mau ke gunung bertiga, 2 malam, katanya sering hujan"></textarea>
+        </label>
+        <button type="button" id="btn-ai">Minta saran AI</button>
+        <p id="info-ai" class="muted"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Alat yang disewa</legend>
+        <p class="muted" id="ket-alat">Isi tanggal dulu untuk melihat stok yang tersedia.</p>
+        <div id="pilih-alat"></div>
+      </fieldset>
+
+      <label>Catatan <input name="catatan" maxlength="255"></label>
+      <button class="besar">Simpan sewa</button>
+    </form>
+  </section>
+
+  <section id="tab-alat" hidden>
+    <h2>Alat</h2>
+    <div id="daftar-alat"></div>
+    <form id="form-alat" class="kartu">
+      <h3 id="judul-form-alat">Tambah alat</h3>
+      <input type="hidden" name="id">
+      <div class="baris">
+        <label>Nama <input name="nama" required maxlength="80"></label>
+        <label>Jenis
+          <select name="jenis">
+            <option value="tenda">Tenda</option><option value="tas">Tas</option>
+            <option value="kompor">Kompor</option><option value="lainnya">Lainnya</option>
+          </select>
+        </label>
+      </div>
+      <div class="baris">
+        <label>Jumlah <input name="jumlah" type="number" min="0" max="1000" required></label>
+        <label id="lbl-kapasitas">Kapasitas <input name="kapasitas" type="number" min="1" max="500"></label>
+      </div>
+      <button class="besar">Simpan alat</button>
+      <button type="button" id="btn-batal-edit" hidden>Batal ubah</button>
+    </form>
+  </section>
+
+  <section id="tab-riwayat" hidden>
+    <h2>Riwayat penyewa</h2>
+    <form id="form-riwayat" class="kartu baris">
+      <label>No. HP <input name="no_hp" inputmode="tel" required placeholder="0812..."></label>
+      <button class="besar">Cari</button>
+    </form>
+    <div id="hasil-riwayat"></div>
+  </section>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
