@@ -1,6 +1,10 @@
 # Daftar Endpoint API
 
-Semua alamat relatif terhadap folder aplikasi, mis. `http://localhost/UAS_Sewa_Camping/api/...`.
+Alamat endpoint di tabel bersifat relatif terhadap folder aplikasi. Dengan
+struktur XAMPP saat ini (`htdocs/UAS_Sewa_Camping/UAS_Sewa_Camping`), URL lengkap
+misalnya `http://localhost/UAS_Sewa_Camping/UAS_Sewa_Camping/api/alat.php`.
+Jika memakai server PHP bawaan dari folder aplikasi, gunakan
+`http://localhost:8000/api/alat.php`.
 Permintaan dan jawaban berformat JSON. Permintaan yang mengubah data wajib
 memakai header `Content-Type: application/json`. Login memakai cookie sesi.
 

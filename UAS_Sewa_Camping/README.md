@@ -4,11 +4,15 @@ PHP 8 + MySQL, tanpa framework. Frontend HTML/JS biasa.
 
 ## Menjalankan
 1. Buat basis data dan data awal: `mysql -u root -p < database.sql`
-2. Salin `config.local.example.php` menjadi `config.local.php`, isi `ai.key` dan
-   `ai.model` (dibagikan di Zoom) serta kredensial MySQL jika bukan root tanpa sandi.
-   File ini sudah masuk `.gitignore`, **jangan di-commit**.
-3. Jalankan dari folder ini: `php -S localhost:8000`
-   (atau taruh di `htdocs` XAMPP), lalu buka `http://localhost:8000`.
+2. Salin `config.local.example.php` menjadi `config.local.php`. Sesuaikan koneksi
+   MySQL bila perlu. Isi `ai.key` dan `ai.model` dengan nilai yang dibagikan di
+   Zoom untuk mengaktifkan AI; aplikasi tetap bisa dipakai manual jika AI belum
+   dikonfigurasi. `config.local.php` sudah masuk `.gitignore`, **jangan di-commit**.
+3. Jalankan salah satu cara berikut:
+   - Server PHP bawaan: dari folder aplikasi, jalankan `php -S localhost:8000`,
+     lalu buka `http://localhost:8000`.
+   - XAMPP: aktifkan Apache dan MySQL, lalu buka
+     `http://localhost/UAS_Sewa_Camping/UAS_Sewa_Camping/`.
 4. Masuk: pengguna `petugas`, kata sandi `1234`.
 
 Perlu ekstensi PHP `pdo_mysql` dan `curl`.
