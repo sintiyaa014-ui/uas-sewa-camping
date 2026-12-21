@@ -69,16 +69,35 @@ function bukaTab(nama) {
   if (nama === 'alat') muatAlat();
 }
 $('#tab').addEventListener('click', (e) => { if (e.target.dataset.tab) bukaTab(e.target.dataset.tab); });
+$('#btn-sewa-baru').addEventListener('click', () => bukaTab('baru'));
 
 /* ---------- daftar belum kembali ---------- */
 async function muatHarian() {
   try {
     const d = await api('belum_kembali.php');
     $('#ket-harian').textContent = `${d.daftar.length} sewa · ${d.terlambat} terlambat`;
+    const kembaliHariIni = d.daftar.filter((s) => s.tanggal_kembali === d.hari_ini).length;
+    $('#stat-aktif').textContent = d.daftar.length;
+    $('#stat-kembali').textContent = kembaliHariIni;
+    $('#stat-telat').textContent = d.terlambat;
+    const pesanHarian = $('#pesan-harian');
+    pesanHarian.classList.toggle('perhatian', d.terlambat > 0);
+    if (d.terlambat > 0) {
+      pesanHarian.textContent = `Ada ${d.terlambat} penyewaan yang terlambat. Prioritaskan menghubungi penyewa untuk memastikan waktu pengembalian.`;
+    } else if (kembaliHariIni > 0) {
+      pesanHarian.textContent = `Hari ini ada ${kembaliHariIni} penyewaan yang dijadwalkan kembali. Siapkan pemeriksaan kondisi perlengkapan.`;
+    } else if (d.daftar.length > 0) {
+      pesanHarian.textContent = 'Belum ada pengembalian yang perlu ditangani hari ini. Semua penyewaan aktif tetap tercatat di bawah.';
+    } else {
+      pesanHarian.textContent = 'Belum ada penyewaan aktif. Buat penyewaan baru dan bantu pelanggan bersiap untuk petualangan berikutnya.';
+    }
     const box = $('#daftar-harian'); box.innerHTML = '';
     if (!d.daftar.length) { box.innerHTML = '<p class="muted">Tidak ada yang belum kembali.</p>'; return; }
     d.daftar.forEach((s) => box.appendChild(kartuSewa(s)));
-  } catch (e) { galat(e); }
+  } catch (e) {
+    $('#pesan-harian').textContent = 'Ringkasan belum dapat dimuat. Coba muat ulang halaman atau periksa koneksi server.';
+    galat(e);
+  }
 }
 
 function kartuSewa(s, { aksi = true } = {}) {
@@ -119,8 +138,31 @@ let alatTersedia = [];   // alat + jumlah tersedia pada tanggal yang dipilih
 
 function tanggalLengkap() { return fs.tanggal_ambil.value && fs.tanggal_kembali.value && fs.tanggal_kembali.value >= fs.tanggal_ambil.value; }
 
+function perbaruiRingkasanSewa() {
+  const tanggalValid = tanggalLengkap();
+  $('#ringkas-tanggal').textContent = tanggalValid
+    ? `${fmtTgl(fs.tanggal_ambil.value)} → ${fmtTgl(fs.tanggal_kembali.value)}`
+    : 'Belum dipilih';
+  if (tanggalValid) {
+    const [tahunAmbil, bulanAmbil, hariAmbil] = fs.tanggal_ambil.value.split('-').map(Number);
+    const [tahunKembali, bulanKembali, hariKembali] = fs.tanggal_kembali.value.split('-').map(Number);
+    const mulai = Date.UTC(tahunAmbil, bulanAmbil - 1, hariAmbil);
+    const selesai = Date.UTC(tahunKembali, bulanKembali - 1, hariKembali);
+    const hari = Math.round((selesai - mulai) / 86400000) + 1;
+    $('#ringkas-durasi').textContent = `${hari} hari sewa`;
+  } else {
+    $('#ringkas-durasi').textContent = 'Isi tanggal sewa';
+  }
+  const dipilih = $$('input[data-alat]', fs).filter((i) => Number(i.value) > 0);
+  const unit = dipilih.reduce((total, i) => total + Number(i.value), 0);
+  $('#ringkas-alat').textContent = unit
+    ? `${unit} unit dari ${dipilih.length} jenis alat`
+    : 'Belum ada perlengkapan dipilih';
+}
+
 async function muatPilihAlat() {
   const box = $('#pilih-alat');
+  perbaruiRingkasanSewa();
   if (!tanggalLengkap()) { box.innerHTML = ''; $('#ket-alat').textContent = 'Isi tanggal ambil dan kembali dulu untuk melihat stok yang tersedia.'; return; }
   try {
     const nilai = Object.fromEntries($$('input[data-alat]', box).map((i) => [i.dataset.alat, i.value]));
@@ -136,9 +178,13 @@ async function muatPilihAlat() {
         <div class="alasan" data-alasan="${a.id}" hidden></div>`;
       box.appendChild(row);
     });
+    perbaruiRingkasanSewa();
   } catch (e) { galat(e); }
 }
 ['tanggal_ambil', 'tanggal_kembali'].forEach((n) => fs[n].addEventListener('change', muatPilihAlat));
+fs.addEventListener('input', (e) => {
+  if (e.target.matches('input[data-alat]')) perbaruiRingkasanSewa();
+});
 
 let dariAi = false;
 $('#btn-ai').addEventListener('click', async () => {
@@ -154,6 +200,7 @@ $('#btn-ai').addEventListener('click', async () => {
       const i = $(`input[data-alat="${s.alat_id}"]`); if (i) i.value = s.jumlah;
       const al = $(`[data-alasan="${s.alat_id}"]`); if (al && s.alasan) { al.textContent = 'Saran AI: ' + s.alasan; al.hidden = false; }
     });
+    perbaruiRingkasanSewa();
     dariAi = true;
     info.textContent = d.pesan + (d.catatan.length ? ' ' + d.catatan.join(' ') : '');
   } catch (e) {
@@ -175,7 +222,7 @@ fs.addEventListener('submit', async (e) => {
       catatan: fs.catatan.value, items, dari_ai: dariAi,
     } });
     tampilPesan(`Sewa atas nama ${s.nama_penyewa} tersimpan.`);
-    fs.reset(); dariAi = false; $('#info-ai').textContent = ''; muatPilihAlat();
+    fs.reset(); dariAi = false; $('#info-ai').textContent = ''; perbaruiRingkasanSewa(); muatPilihAlat();
   } catch (err) {
     galat(err);
     if (err.status === 409) muatPilihAlat();   // stok berubah: segarkan angka tersedia
@@ -184,6 +231,7 @@ fs.addEventListener('submit', async (e) => {
 
 /* ---------- alat ---------- */
 const fa = $('#form-alat');
+let daftarAlat = [];
 function aturKapasitas() {
   const perlu = ['tenda', 'tas'].includes(fa.jenis.value);
   $('#lbl-kapasitas').firstChild.textContent = fa.jenis.value === 'tenda' ? 'Kapasitas (orang) ' : fa.jenis.value === 'tas' ? 'Kapasitas (liter) ' : 'Kapasitas (opsional) ';
@@ -193,20 +241,52 @@ fa.jenis.addEventListener('change', aturKapasitas);
 
 async function muatAlat() {
   try {
-    const list = await api('alat.php?semua=1');
-    const box = $('#daftar-alat'); box.innerHTML = '';
-    list.forEach((a) => {
-      const el = document.createElement('div'); el.className = 'kartu';
-      const kap = a.kapasitas ? ` · ${a.kapasitas} ${a.satuan || ''}` : '';
-      el.innerHTML = `<strong>${esc(a.nama)}</strong> ${a.aktif ? '' : '<span class="lencana">nonaktif</span>'}<br>
-        <span class="muted">${esc(a.jenis)}${kap} · jumlah ${a.jumlah}</span>`;
-      const aks = document.createElement('div'); aks.className = 'aksi';
-      aks.append(tombol('Ubah', () => isiFormAlat(a), 'sekunder'));
-      aks.append(tombol(a.aktif ? 'Nonaktifkan' : 'Aktifkan', () => simpanAlat({ ...a, aktif: !a.aktif }), 'sekunder'));
-      el.appendChild(aks); box.appendChild(el);
-    });
+    daftarAlat = await api('alat.php?semua=1');
+    tampilkanDaftarAlat();
   } catch (e) { galat(e); }
 }
+function tampilkanDaftarAlat() {
+  const box = $('#daftar-alat'); box.innerHTML = '';
+  const jenis = new Set(daftarAlat.map((a) => a.jenis));
+  $('#stat-jenis-alat').textContent = jenis.size;
+  $('#stat-aktif-alat').textContent = daftarAlat.filter((a) => a.aktif).length;
+  $('#stat-unit-alat').textContent = daftarAlat.reduce((total, a) => total + Number(a.jumlah), 0);
+  const kataKunci = $('#cari-alat').value.trim().toLocaleLowerCase('id-ID');
+  const filterJenis = $('#filter-jenis-alat').value;
+  const filterStatus = $('#filter-status-alat').value;
+  const hasil = daftarAlat.filter((a) => {
+    const cocokNama = a.nama.toLocaleLowerCase('id-ID').includes(kataKunci);
+    const cocokJenis = !filterJenis || a.jenis === filterJenis;
+    const cocokStatus = !filterStatus || (filterStatus === 'aktif' ? a.aktif : !a.aktif);
+    return cocokNama && cocokJenis && cocokStatus;
+  });
+  const keterangan = $('#ket-hasil-alat');
+  keterangan.textContent = daftarAlat.length
+    ? `Menampilkan ${hasil.length} dari ${daftarAlat.length} perlengkapan. Unit terdata mencakup semua status.`
+    : 'Belum ada perlengkapan yang tercatat.';
+  if (!hasil.length) {
+    const kosong = document.createElement('p');
+    kosong.className = 'keadaan-kosong';
+    kosong.textContent = daftarAlat.length
+      ? 'Tidak ada perlengkapan yang cocok. Coba ubah kata kunci atau filter.'
+      : 'Tambahkan perlengkapan pertama menggunakan formulir di bawah.';
+    box.appendChild(kosong);
+    return;
+  }
+  hasil.forEach((a) => {
+    const el = document.createElement('div'); el.className = 'kartu';
+    const kap = a.kapasitas ? ` · ${a.kapasitas} ${a.satuan || ''}` : '';
+    el.innerHTML = `<strong>${esc(a.nama)}</strong> ${a.aktif ? '' : '<span class="lencana">nonaktif</span>'}<br>
+      <span class="muted">${esc(a.jenis)}${kap} · jumlah ${a.jumlah}</span>`;
+    const aks = document.createElement('div'); aks.className = 'aksi';
+    aks.append(tombol('Ubah', () => isiFormAlat(a), 'sekunder'));
+    aks.append(tombol(a.aktif ? 'Nonaktifkan' : 'Aktifkan', () => simpanAlat({ ...a, aktif: !a.aktif }), 'sekunder'));
+    el.appendChild(aks); box.appendChild(el);
+  });
+}
+$('#cari-alat').addEventListener('input', tampilkanDaftarAlat);
+$('#filter-jenis-alat').addEventListener('change', tampilkanDaftarAlat);
+$('#filter-status-alat').addEventListener('change', tampilkanDaftarAlat);
 function isiFormAlat(a) {
   fa.id.value = a.id; fa.nama.value = a.nama; fa.jenis.value = a.jenis; fa.jumlah.value = a.jumlah; fa.kapasitas.value = a.kapasitas ?? '';
   fa.dataset.aktif = a.aktif ? '1' : '0';
@@ -237,12 +317,26 @@ $('#form-riwayat').addEventListener('submit', async (e) => {
     const r = d.ringkasan;
     box.innerHTML = `<h3>${esc(d.penyewa.nama)} <small>${esc(d.penyewa.no_hp)}</small></h3>
       <div class="ringkas"><div><b>${r.total_sewa}</b>sewa</div><div><b>${r.kali_telat}</b>telat</div><div><b>${r.kali_batal}</b>batal</div></div>`;
+    const catatanRiwayat = document.createElement('p');
+    catatanRiwayat.className = 'catatan-riwayat';
+    catatanRiwayat.textContent = r.kali_telat > 0
+      ? `Ada ${r.kali_telat} catatan keterlambatan. Periksa detail setiap penyewaan sebelum membuat pesanan baru.`
+      : `Terdapat ${r.total_sewa} riwayat penyewaan dan belum ada keterlambatan yang tercatat.`;
+    box.appendChild(catatanRiwayat);
     d.riwayat.forEach((s) => {
       const k = kartuSewa(s, { aksi: false });
       if (s.pernah_telat && !s.terlambat) k.querySelector('h3').insertAdjacentHTML('beforeend', '<span class="lencana telat">pernah telat</span>');
       box.appendChild(k);
     });
-  } catch (err) { if (err.status === 404) tampilPesan(err.message, 'info'); else galat(err); }
+  } catch (err) {
+    if (err.status === 404) {
+      const kosong = document.createElement('p');
+      kosong.className = 'keadaan-kosong';
+      kosong.textContent = err.message;
+      box.appendChild(kosong);
+      tampilPesan(err.message, 'info');
+    } else galat(err);
+  }
 });
 
 /* ---------- mulai ---------- */

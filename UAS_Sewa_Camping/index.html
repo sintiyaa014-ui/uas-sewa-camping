@@ -4,29 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sewa Alat Camping</title>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 
 <!-- MASUK -->
-<main id="layar-masuk" class="kartu kecil" hidden>
-  <h1>Sewa Alat Camping</h1>
-  <p class="muted">Khusus petugas toko.</p>
-  <form id="form-masuk">
-    <label>Nama pengguna <input name="username" autocomplete="username" required></label>
-    <label>Kata sandi <input name="password" type="password" autocomplete="current-password" required></label>
-    <button class="besar">Masuk</button>
-    <p class="galat" id="galat-masuk" role="alert"></p>
-  </form>
+<main id="layar-masuk" class="login-layout" hidden>
+  <section class="login-visual" aria-label="Selamat datang di panel penyewaan alat camping">
+    <div class="login-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" focusable="false">
+          <path d="M4 25 14.7 7.8a1.5 1.5 0 0 1 2.6 0L28 25H4Z"></path>
+          <path d="m13 25 3-9 3 9"></path>
+        </svg>
+      </span>
+      <span><strong>RIMBA</strong><small>SEWA ALAT CAMPING</small></span>
+    </div>
+    <div class="login-copy">
+      <span class="eyebrow">RUANG KERJA PETUGAS</span>
+      <h1>Petualangan hebat dimulai dari persiapan yang tepat.</h1>
+      <p>Kelola perlengkapan, jadwal sewa, dan pengembalian dengan lebih mudah dalam satu tempat.</p>
+    </div>
+    <div class="login-scene" aria-hidden="true">
+      <svg viewBox="0 0 640 360" focusable="false">
+        <circle cx="500" cy="75" r="36" fill="#edce91"></circle>
+        <path d="M0 235 150 82l91 102 83-87 184 138H0Z" fill="#779883"></path>
+        <path d="m190 235 133-158 151 158H190Z" fill="#a9bda4"></path>
+        <path d="m284 235 39-46 43 46h-82Z" fill="#e1e4d1"></path>
+        <path d="M0 235h640v125H0z" fill="#244d3e"></path>
+        <path d="m173 307 69-100 70 100H173Z" fill="#d6b77d"></path>
+        <path d="m225 307 17-44 18 44" fill="#294b3b"></path>
+        <path d="M242 207v100" stroke="#f4e3bd" stroke-width="3"></path>
+        <path d="M138 305h209" stroke="#f4e3bd" stroke-width="3" stroke-linecap="round"></path>
+        <path d="M79 237v66m-16-44h32m-25-16 18 19m0-19-18 19M421 244v58m-15-39h30m-23-15 16 17m0-17-16 17" stroke="#b6c8a9" stroke-width="5" stroke-linecap="round"></path>
+        <path d="M440 305h137" stroke="#d3bd8f" stroke-width="3" stroke-linecap="round"></path>
+        <circle cx="96" cy="75" r="3" fill="#fff1ce"></circle>
+        <circle cx="397" cy="48" r="3" fill="#fff1ce"></circle>
+        <circle cx="557" cy="155" r="2" fill="#fff1ce"></circle>
+      </svg>
+    </div>
+    <div class="login-caption"><span aria-hidden="true">✦</span> Siapkan perlengkapan. Sambut perjalanan.</div>
+  </section>
+  <section class="login-panel">
+    <div class="login-form-wrap">
+      <span class="eyebrow">SELAMAT DATANG KEMBALI</span>
+      <h2>Masuk ke akun</h2>
+      <p class="login-intro">Gunakan akun petugas untuk melanjutkan pengelolaan penyewaan.</p>
+      <form id="form-masuk">
+        <label>Nama pengguna <input name="username" autocomplete="username" placeholder="Masukkan nama pengguna" required></label>
+        <label>Kata sandi <input name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required></label>
+        <button class="besar">Masuk ke dashboard <span aria-hidden="true">→</span></button>
+        <p class="galat" id="galat-masuk" role="alert"></p>
+      </form>
+      <div class="login-note"><span aria-hidden="true">●</span> Akses khusus untuk petugas toko</div>
+    </div>
+    <footer class="login-footer">© Sewa Alat Camping <span aria-hidden="true">·</span> Kelola dengan tenang, jelajah dengan senang.</footer>
+  </section>
 </main>
 
 <!-- APLIKASI -->
 <div id="layar-app" hidden>
   <header>
-    <strong>Sewa Alat Camping</strong>
-    <span><span id="nama-petugas"></span> · <button class="tautan" id="btn-keluar">Keluar</button></span>
+    <div class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" focusable="false">
+          <path d="M4 25 14.7 7.8a1.5 1.5 0 0 1 2.6 0L28 25H4Z"></path>
+          <path d="m13 25 3-9 3 9"></path>
+        </svg>
+      </span>
+      <span class="brand-copy"><strong>Sewa Alat Camping</strong><small>PANEL OPERASIONAL</small></span>
+    </div>
+    <div class="akun-petugas">
+      <span class="avatar-petugas" aria-hidden="true">PT</span>
+      <span id="nama-petugas"></span>
+      <span class="pemisah-akun" aria-hidden="true"></span>
+      <button class="tautan" id="btn-keluar">Keluar</button>
+    </div>
   </header>
-  <nav id="tab">
+  <nav id="tab" aria-label="Navigasi utama">
     <button data-tab="harian" class="aktif">Belum kembali</button>
     <button data-tab="baru">Sewa baru</button>
     <button data-tab="alat">Alat</button>
@@ -35,12 +90,60 @@
   <div id="pesan" role="status"></div>
 
   <section id="tab-harian">
-    <h2>Belum kembali <small id="ket-harian"></small></h2>
+    <div class="hero-ringkasan">
+      <div class="hero-copy">
+        <span class="eyebrow">PENGELOLAAN SEWA</span>
+        <h1>Sewa lebih tertata,<br>petualangan lebih siap.</h1>
+        <p>Pantau pengembalian dan persiapkan perlengkapan untuk setiap perjalanan.</p>
+        <button type="button" class="tombol-hero" id="btn-sewa-baru">Buat sewa baru <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="hero-ilustrasi" aria-hidden="true">
+        <svg viewBox="0 0 360 220" focusable="false">
+          <circle cx="277" cy="50" r="25" fill="#e6bf78"></circle>
+          <path d="M0 175 78 90l49 52 59-79 98 112H0Z" fill="#a5be9e"></path>
+          <path d="m144 175 75-104 105 104H144Z" fill="#d0dbc2"></path>
+          <path d="m177 175 41-65 42 65h-83Z" fill="#355b49"></path>
+          <path d="m204 175 14-42 14 42" fill="#e9ddbd"></path>
+          <path d="M32 175h298" stroke="#e9ddbd" stroke-width="4" stroke-linecap="round"></path>
+        </svg>
+      </div>
+    </div>
+    <div class="ringkasan-harian" aria-label="Ringkasan sewa hari ini">
+      <article class="kartu-stat">
+        <span class="ikon-stat" aria-hidden="true">⌁</span>
+        <div><span class="label-stat">Sewa aktif</span><strong id="stat-aktif">—</strong><small>masih dalam pemantauan</small></div>
+      </article>
+      <article class="kartu-stat">
+        <span class="ikon-stat kembali" aria-hidden="true">↩</span>
+        <div><span class="label-stat">Kembali hari ini</span><strong id="stat-kembali">—</strong><small>perlu dicek petugas</small></div>
+      </article>
+      <article class="kartu-stat">
+        <span class="ikon-stat telat" aria-hidden="true">!</span>
+        <div><span class="label-stat">Terlambat</span><strong id="stat-telat">—</strong><small>hubungi penyewa</small></div>
+      </article>
+    </div>
+    <p id="pesan-harian" class="pesan-harian" role="status">Memuat ringkasan aktivitas...</p>
+    <div class="judul-bagian">
+      <div>
+        <span class="eyebrow">MONITORING HARIAN</span>
+        <h2>Belum kembali <small id="ket-harian"></small></h2>
+      </div>
+      <span class="catatan-urutan">Yang terlambat tampil lebih dulu</span>
+    </div>
     <div id="daftar-harian"></div>
   </section>
 
   <section id="tab-baru" hidden>
-    <h2>Sewa baru</h2>
+    <div class="pengantar-tab">
+      <span class="eyebrow">MULAI PETUALANGAN BARU</span>
+      <h2>Sewa baru</h2>
+      <p>Lengkapi data penyewa dan tanggal perjalanan. Stok alat akan menyesuaikan dengan jadwal yang dipilih.</p>
+    </div>
+    <ol class="langkah-sewa" aria-label="Langkah membuat penyewaan">
+      <li><span>01</span><div><strong>Data penyewa</strong><small>Nama dan nomor HP</small></div></li>
+      <li><span>02</span><div><strong>Jadwal perjalanan</strong><small>Tanggal ambil dan kembali</small></div></li>
+      <li><span>03</span><div><strong>Pilih perlengkapan</strong><small>Stok mengikuti tanggal</small></div></li>
+    </ol>
     <form id="form-sewa" class="kartu">
       <div class="baris">
         <label>Nama penyewa <input name="nama_penyewa" required maxlength="80"></label>
@@ -66,14 +169,54 @@
         <div id="pilih-alat"></div>
       </fieldset>
 
+      <div class="ringkasan-rencana" aria-live="polite">
+        <div class="ringkasan-rencana-judul">
+          <span class="ikon-rencana" aria-hidden="true">✦</span>
+          <div><span class="eyebrow">RINGKASAN RENCANA</span><strong>Siap untuk petualangan</strong></div>
+        </div>
+        <div class="rencana-detail">
+          <div><small>Tanggal sewa</small><strong id="ringkas-tanggal">Belum dipilih</strong></div>
+          <div><small>Durasi</small><strong id="ringkas-durasi">Isi tanggal sewa</strong></div>
+          <div><small>Perlengkapan</small><strong id="ringkas-alat">Belum ada perlengkapan dipilih</strong></div>
+        </div>
+      </div>
+
       <label>Catatan <input name="catatan" maxlength="255"></label>
       <button class="besar">Simpan sewa</button>
     </form>
   </section>
 
   <section id="tab-alat" hidden>
-    <h2>Alat</h2>
-    <div id="daftar-alat"></div>
+    <div class="pengantar-tab">
+      <span class="eyebrow">INVENTARIS TOKO</span>
+      <h2>Perlengkapan camping</h2>
+      <p>Kelola jumlah dan kapasitas alat agar ketersediaan selalu jelas saat membuat penyewaan.</p>
+    </div>
+    <div class="ringkasan-inventaris" aria-label="Ringkasan inventaris">
+      <article><span aria-hidden="true">◇</span><div><small>Jenis terdaftar</small><strong id="stat-jenis-alat">0</strong></div></article>
+      <article><span class="aktif" aria-hidden="true">✓</span><div><small>Produk aktif</small><strong id="stat-aktif-alat">0</strong></div></article>
+      <article><span class="unit" aria-hidden="true">▦</span><div><small>Unit terdata</small><strong id="stat-unit-alat">0</strong></div></article>
+    </div>
+    <div class="filter-inventaris">
+      <label>Cari perlengkapan
+        <input id="cari-alat" type="search" placeholder="Contoh: tenda, kompor, carrier">
+      </label>
+      <label>Jenis alat
+        <select id="filter-jenis-alat">
+          <option value="">Semua jenis</option>
+          <option value="tenda">Tenda</option><option value="tas">Tas</option>
+          <option value="kompor">Kompor</option><option value="lainnya">Lainnya</option>
+        </select>
+      </label>
+      <label>Status
+        <select id="filter-status-alat">
+          <option value="">Semua status</option>
+          <option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option>
+        </select>
+      </label>
+    </div>
+    <p id="ket-hasil-alat" class="ket-hasil" role="status"></p>
+    <div id="daftar-alat" class="grid-inventaris"></div>
     <form id="form-alat" class="kartu">
       <h3 id="judul-form-alat">Tambah alat</h3>
       <input type="hidden" name="id">
@@ -96,15 +239,26 @@
   </section>
 
   <section id="tab-riwayat" hidden>
-    <h2>Riwayat penyewa</h2>
-    <form id="form-riwayat" class="kartu baris">
-      <label>No. HP <input name="no_hp" inputmode="tel" required placeholder="0812..."></label>
-      <button class="besar">Cari</button>
+    <div class="pengantar-tab">
+      <span class="eyebrow">KENALI PELANGGAN</span>
+      <h2>Riwayat penyewa</h2>
+      <p>Masukkan nomor HP yang terdaftar untuk melihat perjalanan sewa dan catatan pengembaliannya.</p>
+    </div>
+    <form id="form-riwayat" class="kartu form-cari-riwayat">
+      <label>No. HP penyewa
+        <input name="no_hp" inputmode="tel" required placeholder="Contoh: 0812...">
+      </label>
+      <button class="besar">Cari riwayat <span aria-hidden="true">→</span></button>
     </form>
+    <div class="panduan-riwayat" aria-label="Panduan membaca riwayat">
+      <article><span>01</span><div><strong>Cari penyewa</strong><small>Gunakan nomor HP yang terdaftar.</small></div></article>
+      <article><span>02</span><div><strong>Tinjau perjalanan</strong><small>Lihat alat dan status setiap sewa.</small></div></article>
+      <article><span>03</span><div><strong>Cek ringkasan</strong><small>Perhatikan catatan telat atau batal.</small></div></article>
+    </div>
     <div id="hasil-riwayat"></div>
   </section>
 </div>
 
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=5"></script>
 </body>
 </html>
